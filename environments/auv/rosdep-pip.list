@@ -7,3 +7,4 @@ supervision
 typer
 transforms3d
 python-telegram-bot
+cantools==45.2.0

@@ -6,3 +6,4 @@ opencv-contrib-python<4.12
 supervision
 typer
 transforms3d
+cantools==45.2.0
