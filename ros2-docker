@@ -47,8 +47,9 @@ PROJECT_ROOT=$(find_project_root)
 usage() {
     printf "Usage: ros2-docker <command> [options]\n"
     printf "\nCommands:\n"
-    printf "    use <environment>       Select the default environment.\n"
-    printf "    environments            List available environments.\n"
+    printf "    use <name|path>         Select a built-in environment, or any folder with a\n"
+    printf "                            .ros_docker-config.\n"
+    printf "    environments            List built-in environments.\n"
     printf "    build [-r]              Build the selected environment image.\n"
     printf "        -r, --rebuild       Rebuild without Docker's layer cache.\n"
     printf "    up                      Start the container in the background.\n"
@@ -67,13 +68,27 @@ list_environments() {
     done
 }
 
+# Built-in environments are selected by name and any other folder by path.
+environment_dir() {
+    if [[ "$1" == */* || "$1" == "." ]]; then
+        printf "%s" "$1"
+    else
+        printf "%s" "$PROJECT_ROOT/environments/$1"
+    fi
+}
+
 select_environment() {
-    local environment="$1"
-    if [[ ! -f "$PROJECT_ROOT/environments/$environment/.ros_docker-config" ]]; then
+    local environment="$1" directory
+    directory=$(environment_dir "$environment")
+    if [[ ! -f "$directory/.ros_docker-config" ]]; then
         printf "${ERROR}Unknown environment: %s${NC}\n" "$environment" >&2
         printf '%b%s%b\n' "$INFO" "Available environments:" "$NC" >&2
         list_environments >&2
         exit 1
+    fi
+    # Save paths in absolute form so later commands work from any folder.
+    if [[ "$directory" == "$environment" ]]; then
+        environment=$(cd -- "$directory" && pwd)
     fi
     mkdir -p "$CONFIG_DIR"
     printf "%s" "$environment" > "$ENVIRONMENT_FILE"
@@ -85,12 +100,13 @@ load_environment() {
 
     if [[ -z "$ENVIRONMENT" ]]; then
         printf '%b%s%b\n' "$ERROR" "No environment selected." "$NC" >&2
-        printf '%b%s%b\n' "$INFO" "Run: ros2-docker use <environment>" "$NC" >&2
+        printf '%b%s%b\n' "$INFO" "Run: ros2-docker use <name|path>" "$NC" >&2
         exit 1
     fi
     printf "${INFO}Environment: %s${NC}\n" "$ENVIRONMENT" >&2
 
-    ENV_FILE="$PROJECT_ROOT/environments/$ENVIRONMENT/.ros_docker-config"
+    ENV_DIR=$(environment_dir "$ENVIRONMENT")
+    ENV_FILE="$ENV_DIR/.ros_docker-config"
     if [[ ! -f "$ENV_FILE" ]]; then
         printf "${ERROR}Environment config not found: %s${NC}\n" "$ENV_FILE" >&2
         exit 1
@@ -100,7 +116,7 @@ load_environment() {
 
     # Keep the runtime implementation explicit while retaining the established
     # isaac_ros_common configuration names in each environment file.
-    ENVIRONMENT_NAME="${ENVIRONMENT_NAME:-$ENVIRONMENT}"
+    ENVIRONMENT_NAME="${ENVIRONMENT_NAME:-$(basename "$ENV_DIR")}"
     CONTAINER_NAME="${CONTAINER_NAME:-${ENVIRONMENT_NAME//_/-}}"
     DOCKER_IMAGE_NAME="$BUILT_IMAGE"
 }
