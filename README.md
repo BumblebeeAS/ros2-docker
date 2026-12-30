@@ -178,7 +178,7 @@ Follow [https://nvidia-isaac-ros.github.io/getting_started/compute/index.html](h
 and [https://nvidia-isaac-ros.github.io/concepts/dev_env/index.html](https://nvidia-isaac-ros.github.io/concepts/dev_env/index.html) to set up
 Isaac ROS docker dev environment.
 
-Alternatively, use `scripts/install_dev_env_x86.sh`, and then run
+Alternatively, use `scripts/install_dev_env_amd64.sh`, and then run
 
 ```bash
 newgrp docker
@@ -220,9 +220,9 @@ ros2-docker start
 
 By default, file changes (except in the mounted workspaces) and installations in a running Docker container are not persistent. To save the current state of the container's filesystem to an image, do `docker container commit` (https://docs.docker.com/reference/cli/docker/container/commit/).
 
-Then, you can set the `BUILD_IMAGE_FLAG=0` in `.ros_docker-config` (in the environment directory) and set `BUILT_IMAGE` to the image tag. This runs the built image instead of building a new image each time when starting the container.
+Then, set `BUILT_IMAGE` in `.ros_docker-config` (in the environment directory) to the image tag. `ros2-docker up` and `ros2-docker start` run that image and never build one. Running `ros2-docker build` replaces the image under that tag.
 
-**NOTE**: `BUILD_IMAGE_FLAG=1` does not behave well when launching multiple instances of the container at the same time (e.g., using `tmuxp`). Recommended workflow is to build the container separately, set `BUILD_IMAGE_FLAG=0` and then launch the `tmuxp` session(s).
+**NOTE**: Run `ros2-docker up` once before loading a `tmuxp` session whose panes call `ros2-docker start`. Otherwise, the panes try to create the same container at the same time.
 
 ## ROS Dependencies
 
@@ -232,13 +232,13 @@ Run the following command in your ROS workspace to generate a list of `apt` pack
 rosdep install --from-paths src --ignore-src --reinstall --simulate | grep "apt-get install" | sed 's/.*apt-get install //g'
 ```
 
-Similaly, run the following for a list of `pip` packages.
+Similarly, run the following for a list of `pip` packages.
 
 ```bash
 rosdep install --from-paths src --ignore-src --reinstall --simulate | grep "pip3 install -U -I" | sed 's/.*pip3 install -U -I //g'
 ```
 
-Save this as a file in your environment directory and install it in the corresponding Dockerfile. See [environments/auv4_orin/rosdep.list](environments/auv4_orin/rosdep.list) and [dockerfiles/common/Dockerfile.auv4_orin](dockerfiles/common/Dockerfile.auv4_orin) for an example.
+Save the lists as `rosdep-apt.list` and `rosdep-pip.list` in your environment directory. [Dockerfile.install_env](dockerfiles/environments/Dockerfile.install_env) installs both. See [environments/auv4_orin](environments/auv4_orin) for an example.
 
 ## Notes
 

@@ -56,10 +56,14 @@ As of 31 May 2025, having too many image layers will result in a `docker: Error 
 
 ## OCI runtime error
 
-If you see the following error even after running [Jetson Setup for VPI](README.md#jetson-setup-for-vpi):
+If you see the following error on a Jetson:
 
 ```bash
 docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: could not apply required modification to OCI specification: error modifying OCI spec: failed to inject CDI devices: failed to inject devices: failed to stat CDI host device "/dev/fb0": no such file or directory: unknown
 ```
 
-Just re-run the commands in [Jetson Setup for VPI](README.md#jetson-setup-for-vpi) and try again.
+Regenerate the CDI specification and try again:
+
+```bash
+sudo nvidia-ctk cdi generate --mode=csv --output=/etc/cdi/nvidia.yaml
+```
