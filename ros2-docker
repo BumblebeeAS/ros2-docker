@@ -119,6 +119,7 @@ load_environment() {
     ENVIRONMENT_NAME="${ENVIRONMENT_NAME:-$(basename "$ENV_DIR")}"
     CONTAINER_NAME="${CONTAINER_NAME:-${ENVIRONMENT_NAME//_/-}}"
     DOCKER_IMAGE_NAME="$BUILT_IMAGE"
+    CONTAINER_USER="${CONTAINER_USER:-admin}"
 }
 
 container_exists() {
@@ -165,11 +166,11 @@ exec_in_container() {
 
     if [[ $# -gt 0 ]]; then
         printf "${INFO}Executing in %s: %s${NC}\n" "$CONTAINER_NAME" "$*"
-        docker exec -it -u admin \
+        docker exec -it -u "$CONTAINER_USER" \
             --workdir "$WORKDIR" "$CONTAINER_NAME" bash -ic "$*"
     else
         printf "${INFO}Attaching to: %s${NC}\n" "$CONTAINER_NAME"
-        docker exec -it -u admin \
+        docker exec -it -u "$CONTAINER_USER" \
             --workdir "$WORKDIR" "$CONTAINER_NAME" bash
     fi
 }
@@ -201,22 +202,26 @@ up() {
     # https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/release-4.6/scripts/run_dev/run_dev.py
     local -a DOCKER_ARGS=(
         --name "$CONTAINER_NAME"
-        --network host
-        --ipc host
-        --privileged
-        --runtime nvidia
+        --network "${NETWORK_MODE:-host}"
+        --ipc "${IPC_MODE:-host}"
         -e "DISPLAY=${DISPLAY:-}"
-        -e NVIDIA_VISIBLE_DEVICES=all
-        -e NVIDIA_DRIVER_CAPABILITIES=all
         -e "ROS_DOMAIN_ID=${CONFIG_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-0}}"
         -e "HOST_USER_UID=$(id -u)"
         -e "HOST_USER_GID=$(id -g)"
         -v /tmp/.X11-unix:/tmp/.X11-unix
         -v /etc/localtime:/etc/localtime:ro
-        -v /dev:/dev
-        -v /run/udev:/run/udev:ro
         --group-add video
     )
+    # These default to on, which is what robots with NVIDIA hardware need.
+    if [[ "${USE_NVIDIA:-1}" == "1" ]]; then
+        DOCKER_ARGS+=( --runtime nvidia -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all )
+    fi
+    if [[ "${PRIVILEGED:-1}" == "1" ]]; then
+        DOCKER_ARGS+=( --privileged )
+    fi
+    if [[ "${MOUNT_DEVICES:-1}" == "1" ]]; then
+        DOCKER_ARGS+=( -v /dev:/dev -v /run/udev:/run/udev:ro )
+    fi
     if [[ "${REQUIRE_ARGUS:-0}" == "1" ]]; then
         if [[ ! -S /tmp/argus_socket ]]; then
             printf '%s\n' 'Argus socket missing. Start nvargus-daemon on the host before starting this container.' >&2
@@ -226,8 +231,8 @@ up() {
     fi
     DOCKER_ARGS+=( "${ISAAC_ROS_DOCKER_ARGS[@]}" )
 
-    [[ -f "$HOME/.Xauthority" ]] && DOCKER_ARGS+=( -v "$HOME/.Xauthority:/home/admin/.Xauthority:rw" )
-    [[ -f "$HOME/.gitconfig" ]] && DOCKER_ARGS+=( -v "$HOME/.gitconfig:/home/admin/.gitconfig:ro" )
+    [[ -f "$HOME/.Xauthority" ]] && DOCKER_ARGS+=( -v "$HOME/.Xauthority:/home/$CONTAINER_USER/.Xauthority:rw" )
+    [[ -f "$HOME/.gitconfig" ]] && DOCKER_ARGS+=( -v "$HOME/.gitconfig:/home/$CONTAINER_USER/.gitconfig:ro" )
     if [[ -n "${SSH_AUTH_SOCK:-}" && -S "$SSH_AUTH_SOCK" ]]; then
         DOCKER_ARGS+=( -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent )
     fi
@@ -244,7 +249,7 @@ up() {
     # https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/b1eca83031c8c55d69f9ee383c1319cd8cb53eba/scripts/run_dev/run_dev.py#L245-L256
     # Skip the /dev/input and /dev/bus/usb mounts and the --device=/dev/coe-chan-*
     # flags in upstream run_dev.py: we bind-mount all of /dev instead
-    if [[ "$(uname -m)" == "aarch64" ]]; then
+    if [[ "$(uname -m)" == "aarch64" && "${USE_NVIDIA:-1}" == "1" ]]; then
         DOCKER_ARGS+=( --pid host )
         # /sys/kernel/debug is required by tegrastats
         [[ -e /usr/bin/tegrastats ]] && DOCKER_ARGS+=( -v /usr/bin/tegrastats:/usr/bin/tegrastats -v /sys/kernel/debug:/sys/kernel/debug:ro )
@@ -266,7 +271,7 @@ up() {
     local dev gid
     local -a device_gids=()
     for dev in /dev/dri/render* /dev/i2c-* /dev/gpiochip* /run/jtop.sock; do
-        [[ -e "$dev" ]] || continue
+        [[ "${MOUNT_DEVICES:-1}" == "1" && -e "$dev" ]] || continue
         gid=$(stat -c %g "$dev" 2>/dev/null) || continue
         [[ "$gid" == "0" ]] && continue                        # root-owned: no group to join
         [[ " ${device_gids[*]-} " == *" $gid "* ]] && continue  # dedupe (14x i2c, 3x render)
