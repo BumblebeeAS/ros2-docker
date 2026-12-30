@@ -32,7 +32,7 @@ ros2-docker start
 
 Your host folder `~/workspaces/ros2_ws` is now mounted at `~/ros2_ws` in the container. Try `ros2 run demo_nodes_cpp talker`.
 
-For NVIDIA GPUs and Jetsons, see [Installation](#installation). To set up your own robot, see [Creating Your Own Environment](environments/README.md#creating-your-own-environment).
+On a Jetson, follow [Installation on Jetson](#installation-on-jetson), then use the `jetson` environment instead. To set up your own robot, see [Creating Your Own Environment](environments/README.md#creating-your-own-environment).
 
 ## Available Environments
 
@@ -60,6 +60,7 @@ We deploy on three types of vehicles:
 | `auv_sim`   | AUV simulation with [DAVE Sim](https://field-robotics-lab.github.io/dave.doc/) + Gazebo |                                                                        |
 | `uav`      | UAV software stack on Jetson                                                            | PX4 DDS bridge support via Micro XRCE-DDS Agent, Argus camera support  |
 | `uav_sim`  | UAV simulation with PX4 + Gazebo                                                        | PX4 Autopilot SITL + Gazebo, MAVSDK tooling                            |
+| `jetson`    | General Isaac ROS development on Jetson                                                 | Isaac ROS image, GPU and device access                                 |
 | `ros-jazzy` | General ROS 2 Jazzy development                                                          | Standard ROS image, no NVIDIA GPU needed                               |
 | `bluerov_ws` | BlueROV simulation demos from [BumblebeeAS/examples](https://github.com/BumblebeeAS/examples) | Standard ROS Jazzy image, ArduSub/Gazebo base, CUDA perception stack  |
 
@@ -219,10 +220,10 @@ outside of the script.
 ./setup.sh
 ```
 
-3. Select an environment. For example, for the `auv4_orin` environment:
+3. Select an environment. For example, for the `jetson` environment:
 
 ```bash
-ros2-docker use auv4_orin
+ros2-docker use jetson
 ```
 
 Pass a path to select an environment outside this repository:
@@ -265,7 +266,7 @@ Similarly, run the following for a list of `pip` packages.
 rosdep install --from-paths src --ignore-src --reinstall --simulate | grep "pip3 install -U -I" | sed 's/.*pip3 install -U -I //g'
 ```
 
-Save the lists as `rosdep-apt.list` and `rosdep-pip.list` in your environment directory. [Dockerfile.install_env](dockerfiles/environments/Dockerfile.install_env) installs both. See [environments/auv4_orin](environments/auv4_orin) for an example.
+Save the lists as `rosdep-apt.list` and `rosdep-pip.list` in your environment directory. [Dockerfile.install_env](dockerfiles/environments/Dockerfile.install_env) installs both. See [environments/jetson](environments/jetson) for an example.
 
 ## Notes
 
