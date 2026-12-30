@@ -17,7 +17,7 @@ Keep your environment in your own repository, so that you don't need to fork thi
 | `.bashrc`, `.bash_aliases`             | Shell setup. `.bashrc` is appended to the default one                      |
 | `on_entry.sh`                          | Runs when an Isaac ROS container starts                                    |
 
-Copy the closest folder here as a starting point. The container is named after the folder, with `_` replaced by `-`. Set `CONTAINER_NAME` to change it.
+Copy the closest folder here as a starting point, such as `jetson` or `ros-jazzy`. The container is named after the folder, with `_` replaced by `-`. Set `CONTAINER_NAME` to change it.
 
 To add your own layers, put `Dockerfile.<key>` files in the environment folder or a folder inside it. Add that folder to `CONFIG_DOCKER_SEARCH_DIRS` and `<key>` to `CONFIG_IMAGE_KEY`. Layers can copy files from the environment folder with `COPY --from=environment <file> <destination>`.
 
@@ -25,9 +25,9 @@ To add your own layers, put `Dockerfile.<key>` files in the environment folder o
 
 | Key                         | Description                                                                                                                                                                                                                | Example                                                                                            |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `CONFIG_IMAGE_KEY`          | REQUIRED. A list of image keys indicating which Dockerfiles are to be built. Inputted as a concatenation of keys separated by `.`. Each key must match the suffix of a Dockerfile's name. See [Build Order](#build-order). | `noble_pip.ccache.auv.install_env.ros2_python_pins`                                                |
+| `CONFIG_IMAGE_KEY`          | REQUIRED. A list of image keys indicating which Dockerfiles are to be built. Inputted as a concatenation of keys separated by `.`. Each key must match the suffix of a Dockerfile's name. See [Build Order](#build-order). | `noble_pip.ccache.jtop.install_env.ros2_python_pins`                                               |
 | `CONFIG_DOCKER_SEARCH_DIRS` | REQUIRED. A list of directories where the script searches for the Dockerfiles indicated by `CONFIG_IMAGE_KEY`. Relative paths are looked up in the environment folder first, then in this repository.                                                                                                             | `("dockerfiles/common" "dockerfiles/amd64" "dockerfiles/environments")`                            |
-| `BUILT_IMAGE`               | REQUIRED. Name of the Docker image. This will be the name of the resultant image built. `ros2-docker start` or `up` will search the disk for the image name and an error will be thrown if the image is not found.         | `isaac-ros-auv-sim:latest`                                                                         |
+| `BUILT_IMAGE`               | REQUIRED. Name of the Docker image. This will be the name of the resultant image built. `ros2-docker start` or `up` will search the disk for the image name and an error will be thrown if the image is not found.         | `isaac-ros-jetson:latest`                                                                          |
 | `MOUNT_DIRS`                | REQUIRED. List of directories to mount (changes inside the container will be reflected outside and vice versa).                                                                                                            | `("$HOME/workspaces/ros2_ws:/workspaces/ros2_ws" "$HOME/.cache/ccache:/home/admin/.cache/ccache")` |
 | `WORKDIR`                   | REQUIRED. Working directory inside a container on start.                                                                                                                                                                   | `/workspaces/isaac_ros-dev`                                                                        |
 | `DOCKER_CONTEXT_DIR`        | OPTIONAL, defaults to the root of this repository, which the shared layers need. See https://docs.docker.com/build/concepts/context/.                                                                                                                            | `.`                                                                                                |
@@ -55,14 +55,14 @@ As of 9 Jul 2025, `opencv-contrib-python<4.12` in `rosdep-pip.list` is required 
 
 ## Build Order
 
-For example, if `CONFIG_DOCKER_SEARCH_DIRS=("dockerfiles/common" "dockerfiles/environments")`, setting `CONFIG_IMAGE_KEY=noble_pip.ccache.auv.install_env.ros2_python_pins` builds these layers in order:
+For example, if `CONFIG_DOCKER_SEARCH_DIRS=("dockerfiles/common" "dockerfiles/environments")`, setting `CONFIG_IMAGE_KEY=noble_pip.ccache.jtop.install_env.ros2_python_pins` builds these layers in order:
 
 1. `dockerfiles/common/Dockerfile.noble_pip`
 2. `dockerfiles/common/Dockerfile.ccache`
-3. `dockerfiles/environments/Dockerfile.auv`
+3. `dockerfiles/common/Dockerfile.jtop`
 4. `dockerfiles/environments/Dockerfile.install_env`
 5. `dockerfiles/common/Dockerfile.ros2_python_pins`
 
 The first layer starts from `DOCKER_BUILD_BASE_IMAGE`. The final layer receives `BUILT_IMAGE`.
 
-For Dockerfiles with no cross-dependencies, put Dockerfiles with long build times first. A change to one layer invalidates the cache for every layer after it, even when those later Dockerfiles are untouched. In the example above, a change in `Dockerfile.auv` would trigger a build for `auv`, `install_env`, and `ros2_python_pins`.
+For Dockerfiles with no cross-dependencies, put Dockerfiles with long build times first. A change to one layer invalidates the cache for every layer after it, even when those later Dockerfiles are untouched. In the example above, a change in `Dockerfile.jtop` would trigger a build for `jtop`, `install_env`, and `ros2_python_pins`.
