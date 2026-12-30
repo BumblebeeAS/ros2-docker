@@ -1,20 +1,12 @@
 #!/usr/bin/env python3
 #
-# Adapted from NVIDIA's Isaac ROS layered image builder.
-# Upstream reference (v4.6-0)
-# https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/v4.6-0/scripts/run_dev/build_image_layers.py
+# Adapted from NVIDIA's Isaac ROS layered image builder:
+#   https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli
+#   scripts/run_dev/build_image_layers.py
 #
-# Original NVIDIA notice follows.
 # Copyright (c) 2025, NVIDIA CORPORATION.  All rights reserved.
-#
-# NVIDIA CORPORATION and its licensors retain all intellectual property
-# and proprietary rights in and to this software, related documentation
-# and any modifications thereto.  Any use, reproduction, disclosure or
-# distribution of this software and related documentation without an express
-# license agreement from NVIDIA CORPORATION is strictly prohibited.
-#
-# The upstream repository license is copied in licenses/Apache-2.0.txt.
-# Bumblebee Autonomous Systems' modifications are licensed under MIT (see LICENSE).
+# NVIDIA distributes that repository under the Apache License 2.0, copied in
+# licenses/isaac-ros-cli-LICENSE.txt. The changes below are covered by LICENSE.
 #
 # Ported from upstream: sourcing the shell environment config, the greedy
 # image-key resolution, the bake-dict and HCL generation, and driving

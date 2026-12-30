@@ -254,11 +254,4 @@ See [ISSUES.md](ISSUES.md).
 
 ## License
 
-Bumblebee Autonomous Systems licenses its original code and modifications under
-the [MIT License](LICENSE).
-
-### Third-party code
-
-[`build_image_layers.py`](build_image_layers.py) includes code adapted from
-[NVIDIA Isaac ROS CLI](https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/v4.6-0/scripts/run_dev/build_image_layers.py).
-The upstream repository includes the [Apache License 2.0](licenses/Apache-2.0.txt).
+This project is released under the [MIT License](LICENSE). `build_image_layers.py` is adapted from NVIDIA's [isaac-ros-cli](https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli), which is released under the [Apache License 2.0](licenses/isaac-ros-cli-LICENSE.txt).
