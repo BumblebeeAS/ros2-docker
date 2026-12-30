@@ -3,6 +3,9 @@ FROM $BASE_IMAGE
 
 ARG ROS_DISTRO
 
+# Isaac ROS images already set this. Standard ROS images don't.
+ENV USERNAME=${USERNAME:-admin}
+
 # Apt packages
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
@@ -38,12 +41,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     --mount=type=cache,target=/root/.cache/pip \
     apt-get update \
-    && xargs -a /tmp/rosdep-apt.list apt-get install -y \
+    && xargs -r -a /tmp/rosdep-apt.list apt-get install -y \
     && rm /tmp/rosdep-apt.list
 
 COPY --from=environment rosdep-pip.list /tmp/
 RUN --mount=type=cache,target=/root/.cache/pip \
-    xargs -a /tmp/rosdep-pip.list pip3 install -U \
+    xargs -r -a /tmp/rosdep-pip.list pip3 install -U \
     && rm /tmp/rosdep-pip.list
 
 # Keep frequently edited shell and entrypoint files after dependency layers so
