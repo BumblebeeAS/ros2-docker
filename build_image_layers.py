@@ -14,7 +14,6 @@
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
 #
 # The upstream repository license is copied in licenses/Apache-2.0.txt.
-# See README.md#license for the unresolved scope of that license.
 # Bumblebee Autonomous Systems' modifications are licensed under MIT (see LICENSE).
 #
 # Ported from upstream: sourcing the shell environment config, the greedy
