@@ -2,6 +2,7 @@
 
 A set of scripts to ease development with layered ROS 2 Docker containers, including [Isaac ROS](https://nvidia-isaac-ros.github.io/).
 
+- [Quick Start](#quick-start)
 - [Available Environments](#available-environments)
 - [Sample Hardware and OS Requirements](#sample-hardware-and-os-requirements)
 - [Installation](#installation)
@@ -14,6 +15,24 @@ A set of scripts to ease development with layered ROS 2 Docker containers, inclu
   - [TODO](#todo)
   - [Issues](#issues)
 - [License](#license)
+
+## Quick Start
+
+The `ros-jazzy` environment runs on any Ubuntu machine with [Docker](https://docs.docker.com/engine/install/ubuntu/) and doesn't need an NVIDIA GPU.
+
+```bash
+git clone https://github.com/BumblebeeAS/ros2-docker.git ~/workspaces/ros2-docker
+cd ~/workspaces/ros2-docker
+./setup.sh
+
+ros2-docker use ros-jazzy
+ros2-docker build
+ros2-docker start
+```
+
+Your host folder `~/workspaces/ros2_ws` is now mounted at `~/ros2_ws` in the container. Try `ros2 run demo_nodes_cpp talker`.
+
+For NVIDIA GPUs and Jetsons, see [Installation](#installation). To set up your own robot, see [Creating Your Own Environment](environments/README.md#creating-your-own-environment).
 
 ## Available Environments
 
@@ -41,6 +60,7 @@ We deploy on three types of vehicles:
 | `auv_sim`   | AUV simulation with [DAVE Sim](https://field-robotics-lab.github.io/dave.doc/) + Gazebo |                                                                        |
 | `uav`      | UAV software stack on Jetson                                                            | PX4 DDS bridge support via Micro XRCE-DDS Agent, Argus camera support  |
 | `uav_sim`  | UAV simulation with PX4 + Gazebo                                                        | PX4 Autopilot SITL + Gazebo, MAVSDK tooling                            |
+| `ros-jazzy` | General ROS 2 Jazzy development                                                          | Standard ROS image, no NVIDIA GPU needed                               |
 | `bluerov_ws` | BlueROV simulation demos from [BumblebeeAS/examples](https://github.com/BumblebeeAS/examples) | Standard ROS Jazzy image, ArduSub/Gazebo base, CUDA perception stack  |
 
 Tip: start from the nearest environment and tune `rosdep-apt.list`, `rosdep-pip.list`, and `CONFIG_IMAGE_KEY` for your project.
