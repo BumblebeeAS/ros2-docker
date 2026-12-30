@@ -47,41 +47,22 @@ The Isaac ROS environments come with a GPU-accelerated vision stack utilizing Te
 
 Environment-specific differences come from the `CONFIG_IMAGE_KEY` chain in each `.ros_docker-config`.
 
-We deploy on three types of vehicles:
-
-- Autonomous Surface Vehicle (ASVs)
-- Autonomous Underwater Vehicles (AUVs)
-- Unmanned Aerial Vehicles (UAVs)
-
 | Environment | Primary use                                                                             | Unique features                                                        |
 | ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `asv`       | ASV software stack on Jetson                                                            | Spinnaker support for cameras, `eigen-quadprog`, `pcl`, `rtcm`, `nmea` |
-| `auv`       | AUV software stack on Jetson                                                            |                                                                        |
-| `auv_sim`   | AUV simulation with [DAVE Sim](https://field-robotics-lab.github.io/dave.doc/) + Gazebo |                                                                        |
-| `uav`      | UAV software stack on Jetson                                                            | PX4 DDS bridge support via Micro XRCE-DDS Agent, Argus camera support  |
-| `uav_sim`  | UAV simulation with PX4 + Gazebo                                                        | PX4 Autopilot SITL + Gazebo, MAVSDK tooling                            |
 | `jetson`    | General Isaac ROS development on Jetson                                                 | Isaac ROS image, GPU and device access                                 |
 | `ros-jazzy` | General ROS 2 Jazzy development                                                          | Standard ROS image, no NVIDIA GPU needed                               |
 | `bluerov_ws` | BlueROV simulation demos from [BumblebeeAS/examples](https://github.com/BumblebeeAS/examples) | Standard ROS Jazzy image, ArduSub/Gazebo base, CUDA perception stack  |
 
 Tip: start from the nearest environment and tune `rosdep-apt.list`, `rosdep-pip.list`, and `CONFIG_IMAGE_KEY` for your project.
 
-The `uav` environment uses GSCam with Isaac ROS 5.0 / ROS 2 Lyrical for the two IMX219 cameras. Each camera and its processing nodes run in a separate component container.
-
-### UAV DDS
-
-The UAV environment sets domain 38 (matching PX4), `rmw_fastrtps_cpp`, and onboard-only discovery through `/etc/ros/dds/fastdds_local.xml`. These settings apply to every container process. Set `RMW_IMPLEMENTATION` or `FASTDDS_DEFAULT_PROFILES_FILE` before `ros2-docker up` to override them; `CONFIG_ROS_DOMAIN_ID` takes precedence over the host domain.
-
-Profiles in `environments/uav/dds` are mounted read-only at `/etc/ros/dds`. DDS Router 3.5.4 and its private libraries live under `/opt/ddsrouter`. Its named participants use ASV domain 2 and UAV domain 38; [bring-up](https://github.com/BumblebeeAS/bring-up/pull/28) owns the topic policy and startup.
-
 ## Sample Hardware and OS Requirements
 
 We tested this repository on these configurations:
 
-| Scenario                       | Sample hardware                                          | Sample OS / platform           | Environments          |
-| ------------------------------ | -------------------------------------------------------- | ------------------------------ | --------------------- |
-| Jetson development (`aarch64`) | Jetson Orin NX, AGX Orin or AGX Thor, 40 GB+ free disk   | JetPack 7 (Ubuntu 24.04 based) | `asv`, `auv`, `uav`  |
-| Workstation (`x86_64`)         | 8+ CPU cores, 16-32 GB RAM, NVIDIA GPU, 50 GB+ free disk | Ubuntu 24.04 LTS               | `auv_sim`, `uav_sim` |
+| Scenario                       | Sample hardware                                          | Sample OS / platform           |
+| ------------------------------ | -------------------------------------------------------- | ------------------------------ |
+| Jetson development (`aarch64`) | Jetson Orin NX, AGX Orin or AGX Thor, 40 GB+ free disk   | JetPack 7 (Ubuntu 24.04 based) |
+| Workstation (`x86_64`)         | 8+ CPU cores, 16-32 GB RAM, NVIDIA GPU, 50 GB+ free disk | Ubuntu 24.04 LTS               |
 
 We tested on NVIDIA's Isaac ROS 4.6 images from the [NGC tag catalog](https://catalog.ngc.nvidia.com/orgs/nvidia/isaac/containers/ros/-/tags):
 
