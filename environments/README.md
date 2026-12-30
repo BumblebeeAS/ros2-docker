@@ -24,6 +24,22 @@ For custom layers, add `Dockerfile.<key>` to a directory in `CONFIG_DOCKER_SEARC
 | `DOCKER_CONTEXT_DIR`        | OPTIONAL, defaults to the root of this repository, which the shared layers need. See https://docs.docker.com/build/concepts/context/.                                                                                                                            | `.`                                                                                                |
 | `DOCKER_BUILD_BASE_IMAGE`   | REQUIRED. Base image that the first layer builds from.                                                                                                                                                                     | `nvcr.io/nvidia/isaac/ros:isaac_ros_de03e5dc...-amd64`                                               |
 
+### Runtime Options
+
+These control how `ros2-docker up` and `start` run the container. The defaults suit a robot with NVIDIA hardware, so turn off what you don't need.
+
+| Key                     | Default              | Description                                                                                                                       |
+| ----------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `USE_NVIDIA`            | `1`                  | Use the NVIDIA container runtime and, on Jetson, mount its libraries. Set to `0` on machines without an NVIDIA GPU.               |
+| `PRIVILEGED`            | `1`                  | Give the container full access to the host. Needed for most robot hardware.                                                        |
+| `MOUNT_DEVICES`         | `1`                  | Mount `/dev` and the udev database, so that devices plugged in later show up.                                                     |
+| `NETWORK_MODE`          | `host`               | Docker network. ROS 2 discovery between machines needs `host`.                                                                    |
+| `IPC_MODE`              | `host`               | Docker IPC mode. DDS shared memory with the host or other containers needs `host`.                                                |
+| `CONTAINER_USER`        | `admin`              | User that `start` and `exec` run as. It must exist in the image.                                                                  |
+| `CONTAINER_NAME`        | Folder name          | Name of the container.                                                                                                            |
+| `CONFIG_ROS_DOMAIN_ID`  | Host `ROS_DOMAIN_ID` | ROS domain inside the container.                                                                                                  |
+| `ISAAC_ROS_DOCKER_ARGS` | Isaac ROS entrypoint | Extra `docker run` arguments. Add to it with `+=`. Set it to `()` first if the base image is not an Isaac ROS one.                |
+
 ## Dependencies
 
 As of 9 Jul 2025, `opencv-contrib-python<4.12` in `rosdep-pip.list` is required for `numpy<2`, which is required for Jetpack 6's `torch` and ROS packages.
