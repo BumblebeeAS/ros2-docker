@@ -40,6 +40,8 @@ These control how `ros2-docker up` and `start` run the container. The defaults s
 | `CONFIG_ROS_DOMAIN_ID`  | Host `ROS_DOMAIN_ID` | ROS domain inside the container.                                                                                                  |
 | `ISAAC_ROS_DOCKER_ARGS` | Isaac ROS entrypoint | Extra `docker run` arguments. Add to it with `+=`. Set it to `()` first if the base image is not an Isaac ROS one.                |
 
+`MOUNT_DEVICES=0` skips the `/dev` and `/run/udev` bind mounts. Set `PRIVILEGED=0` as well to prevent Docker from granting access to all host devices.
+
 ## Dependencies
 
 As of 9 Jul 2025, `opencv-contrib-python<4.12` in `rosdep-pip.list` is required for `numpy<2`, which is required for Jetpack 6's `torch` and ROS packages.

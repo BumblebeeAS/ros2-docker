@@ -111,6 +111,14 @@ load_environment() {
         printf "${ERROR}Environment config not found: %s${NC}\n" "$ENV_FILE" >&2
         exit 1
     fi
+    # Only the selected config should override these runtime defaults.
+    USE_NVIDIA=1
+    PRIVILEGED=1
+    MOUNT_DEVICES=1
+    NETWORK_MODE=host
+    IPC_MODE=host
+    CONTAINER_USER=admin
+
     # shellcheck disable=SC1090
     source "$ENV_FILE"
 
@@ -119,7 +127,6 @@ load_environment() {
     ENVIRONMENT_NAME="${ENVIRONMENT_NAME:-$(basename "$ENV_DIR")}"
     CONTAINER_NAME="${CONTAINER_NAME:-${ENVIRONMENT_NAME//_/-}}"
     DOCKER_IMAGE_NAME="$BUILT_IMAGE"
-    CONTAINER_USER="${CONTAINER_USER:-admin}"
 }
 
 container_exists() {
@@ -202,8 +209,8 @@ up() {
     # https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/release-4.6/scripts/run_dev/run_dev.py
     local -a DOCKER_ARGS=(
         --name "$CONTAINER_NAME"
-        --network "${NETWORK_MODE:-host}"
-        --ipc "${IPC_MODE:-host}"
+        --network "$NETWORK_MODE"
+        --ipc "$IPC_MODE"
         -e "DISPLAY=${DISPLAY:-}"
         -e "ROS_DOMAIN_ID=${CONFIG_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-0}}"
         -e "HOST_USER_UID=$(id -u)"
@@ -213,13 +220,13 @@ up() {
         --group-add video
     )
     # These default to on, which is what robots with NVIDIA hardware need.
-    if [[ "${USE_NVIDIA:-1}" == "1" ]]; then
+    if [[ "$USE_NVIDIA" == "1" ]]; then
         DOCKER_ARGS+=( --runtime nvidia -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_CAPABILITIES=all )
     fi
-    if [[ "${PRIVILEGED:-1}" == "1" ]]; then
+    if [[ "$PRIVILEGED" == "1" ]]; then
         DOCKER_ARGS+=( --privileged )
     fi
-    if [[ "${MOUNT_DEVICES:-1}" == "1" ]]; then
+    if [[ "$MOUNT_DEVICES" == "1" ]]; then
         DOCKER_ARGS+=( -v /dev:/dev -v /run/udev:/run/udev:ro )
     fi
     if [[ "${REQUIRE_ARGUS:-0}" == "1" ]]; then
@@ -231,8 +238,10 @@ up() {
     fi
     DOCKER_ARGS+=( "${ISAAC_ROS_DOCKER_ARGS[@]}" )
 
-    [[ -f "$HOME/.Xauthority" ]] && DOCKER_ARGS+=( -v "$HOME/.Xauthority:/home/$CONTAINER_USER/.Xauthority:rw" )
-    [[ -f "$HOME/.gitconfig" ]] && DOCKER_ARGS+=( -v "$HOME/.gitconfig:/home/$CONTAINER_USER/.gitconfig:ro" )
+    local container_home="/home/$CONTAINER_USER"
+    [[ "$CONTAINER_USER" == "root" ]] && container_home=/root
+    [[ -f "$HOME/.Xauthority" ]] && DOCKER_ARGS+=( -v "$HOME/.Xauthority:$container_home/.Xauthority:rw" )
+    [[ -f "$HOME/.gitconfig" ]] && DOCKER_ARGS+=( -v "$HOME/.gitconfig:$container_home/.gitconfig:ro" )
     if [[ -n "${SSH_AUTH_SOCK:-}" && -S "$SSH_AUTH_SOCK" ]]; then
         DOCKER_ARGS+=( -v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent )
     fi
@@ -249,7 +258,7 @@ up() {
     # https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli/blob/b1eca83031c8c55d69f9ee383c1319cd8cb53eba/scripts/run_dev/run_dev.py#L245-L256
     # Skip the /dev/input and /dev/bus/usb mounts and the --device=/dev/coe-chan-*
     # flags in upstream run_dev.py: we bind-mount all of /dev instead
-    if [[ "$(uname -m)" == "aarch64" && "${USE_NVIDIA:-1}" == "1" ]]; then
+    if [[ "$(uname -m)" == "aarch64" && "$USE_NVIDIA" == "1" ]]; then
         DOCKER_ARGS+=( --pid host )
         # /sys/kernel/debug is required by tegrastats
         [[ -e /usr/bin/tegrastats ]] && DOCKER_ARGS+=( -v /usr/bin/tegrastats:/usr/bin/tegrastats -v /sys/kernel/debug:/sys/kernel/debug:ro )
@@ -271,7 +280,7 @@ up() {
     local dev gid
     local -a device_gids=()
     for dev in /dev/dri/render* /dev/i2c-* /dev/gpiochip* /run/jtop.sock; do
-        [[ "${MOUNT_DEVICES:-1}" == "1" && -e "$dev" ]] || continue
+        [[ "$MOUNT_DEVICES" == "1" && -e "$dev" ]] || continue
         gid=$(stat -c %g "$dev" 2>/dev/null) || continue
         [[ "$gid" == "0" ]] && continue                        # root-owned: no group to join
         [[ " ${device_gids[*]-} " == *" $gid "* ]] && continue  # dedupe (14x i2c, 3x render)
