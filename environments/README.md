@@ -4,22 +4,13 @@ The `.ros_docker-config` file within each environment folder is the main configu
 
 ## Selecting an Environment
 
-`ros2-docker use <name|path>` saves the selected environment for the machine to a file that the other `ros2-docker` commands read from. Use a name for an environment in this folder, and a path (containing a `/`) for one anywhere else.
+Run `ros2-docker use <name>` for a built-in environment or `ros2-docker use ./my_robot` for an external folder. The selection persists across commands.
 
 ## Creating Your Own Environment
 
-Keep your environment in your own repository, so that you don't need to fork this one. It is a folder with these files:
+Copy a similar environment folder, including hidden files, into your own repository. Edit `.ros_docker-config`, the two `rosdep-*.list` files, and the shell scripts. The container name defaults to the folder name with underscores replaced by hyphens. Set `CONTAINER_NAME` to override it.
 
-| File                                   | Purpose                                                                    |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| `.ros_docker-config`                   | Configuration described below                                              |
-| `rosdep-apt.list`, `rosdep-pip.list`   | Packages to install, one per line                                          |
-| `.bashrc`, `.bash_aliases`             | Shell setup. `.bashrc` is appended to the default one                      |
-| `on_entry.sh`                          | Runs when an Isaac ROS container starts                                    |
-
-Copy the closest folder here as a starting point. The container is named after the folder, with `_` replaced by `-`. Set `CONTAINER_NAME` to change it.
-
-To add your own layers, put `Dockerfile.<key>` files in the environment folder or a folder inside it. Add that folder to `CONFIG_DOCKER_SEARCH_DIRS` and `<key>` to `CONFIG_IMAGE_KEY`. Layers can copy files from the environment folder with `COPY --from=environment <file> <destination>`.
+For custom layers, add `Dockerfile.<key>` to a directory in `CONFIG_DOCKER_SEARCH_DIRS` and include `<key>` in `CONFIG_IMAGE_KEY`. Use `COPY --from=environment <file> <destination>` to copy files from your environment.
 
 ## Argument Descriptions
 
