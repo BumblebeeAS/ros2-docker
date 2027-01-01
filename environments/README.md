@@ -26,21 +26,28 @@ For custom layers, add `Dockerfile.<key>` to a directory in `CONFIG_DOCKER_SEARC
 
 ### Runtime Options
 
-These control how `ros2-docker up` and `start` run the container. The defaults suit a robot with NVIDIA hardware, so turn off what you don't need.
+These settings are optional in `.ros_docker-config`. The defaults suit NVIDIA-equipped robots.
 
-| Key                     | Default              | Description                                                                                                                       |
-| ----------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `USE_NVIDIA`            | `1`                  | Use the NVIDIA container runtime and, on Jetson, mount its libraries. Set to `0` on machines without an NVIDIA GPU.               |
-| `PRIVILEGED`            | `1`                  | Give the container full access to the host. Needed for most robot hardware.                                                        |
-| `MOUNT_DEVICES`         | `1`                  | Mount `/dev` and the udev database, so that devices plugged in later show up.                                                     |
-| `NETWORK_MODE`          | `host`               | Docker network. ROS 2 discovery between machines needs `host`.                                                                    |
-| `IPC_MODE`              | `host`               | Docker IPC mode. DDS shared memory with the host or other containers needs `host`.                                                |
-| `CONTAINER_USER`        | `admin`              | User that `start` and `exec` run as. It must exist in the image.                                                                  |
-| `CONTAINER_NAME`        | Folder name          | Name of the container.                                                                                                            |
-| `CONFIG_ROS_DOMAIN_ID`  | Host `ROS_DOMAIN_ID` | ROS domain inside the container.                                                                                                  |
-| `ISAAC_ROS_DOCKER_ARGS` | Isaac ROS entrypoint | Extra `docker run` arguments. Add to it with `+=`. Set it to `()` first if the base image is not an Isaac ROS one.                |
+| Key | Default | Description |
+| --- | --- | --- |
+| `USE_NVIDIA` | `1` | Enable the NVIDIA runtime and Jetson mounts. |
+| `PRIVILEGED` | `1` | Run in privileged mode with access to all host devices. |
+| `MOUNT_DEVICES` | `1` | Bind-mount `/dev` and `/run/udev`. |
+| `NETWORK_MODE` | `host` | Docker network mode. |
+| `IPC_MODE` | `host` | Docker IPC mode. |
+| `CONTAINER_USER` | `admin` | User for `start` and `exec`. |
+| `CONFIG_ROS_DOMAIN_ID` | Host `ROS_DOMAIN_ID` or `0` | ROS 2 domain ID. |
+| `ISAAC_ROS_DOCKER_ARGS` | Isaac ROS defaults | Append extra `docker run` arguments with `+=`. |
 
-`MOUNT_DEVICES=0` skips the `/dev` and `/run/udev` bind mounts. Set `PRIVILEGED=0` as well to prevent Docker from granting access to all host devices.
+For CPU-only development without privileged mode or device mounts, use
+
+```bash
+USE_NVIDIA=0
+PRIVILEGED=0
+MOUNT_DEVICES=0
+```
+
+For non-Isaac ROS images, set `ISAAC_ROS_DOCKER_ARGS=()`.
 
 ## Dependencies
 
