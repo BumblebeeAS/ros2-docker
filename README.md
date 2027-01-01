@@ -191,7 +191,7 @@ outside of the script.
 
 ## Build a ROS 2 Docker Image
 
-1. Choose or create an environment in the `environments` folder.
+1. Choose an environment in the `environments` folder, or [create your own](environments/README.md#creating-your-own-environment) in any folder.
 
 2. Install the `ros2-docker` executable.
 
@@ -203,6 +203,12 @@ outside of the script.
 
 ```bash
 ros2-docker use auv4_orin
+```
+
+Pass a path to select an environment outside this repository:
+
+```bash
+ros2-docker use ~/my_robot/environments/my_robot
 ```
 
 4. Build the docker images.

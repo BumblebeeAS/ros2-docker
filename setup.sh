@@ -8,7 +8,7 @@ CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/ros-docker"
 
 if [[ $# -ne 0 ]]; then
     printf "Usage: %s\n" "$0" >&2
-    printf "Select an environment afterward with: ros2-docker use <environment>\n" >&2
+    printf "Select an environment afterward with: ros2-docker use <name|path>\n" >&2
     exit 1
 fi
 

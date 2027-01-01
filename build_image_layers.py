@@ -24,6 +24,7 @@
 
 import argparse
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -108,9 +109,10 @@ def extract_env_vars(source_filepath: Path, keys: List[str]) -> Optional[Dict]:
     if not source_filepath.is_file():
         return None
 
+    config = shlex.quote(str(source_filepath.resolve()))
     try:
         _, output, _ = run_shell(
-            f"bash -c 'set -a && source {source_filepath} && env'",
+            f"bash -c 'set -a && source \"$1\" && env' _ {config}",
             capture_output=True,
             check=True,
         )
@@ -127,7 +129,7 @@ def extract_env_vars(source_filepath: Path, keys: List[str]) -> Optional[Dict]:
     for key in keys:
         if key not in env_values_by_key:
             _, output, _ = run_shell(
-                f"bash -c 'source {source_filepath} && echo ${{{key}[@]}}'",
+                f"bash -c 'source \"$1\" && echo ${{{key}[@]}}' _ {config}",
                 capture_output=True,
             )
             env_values_by_key[key] = [v for v in output.strip().split(" ") if v]
@@ -181,6 +183,7 @@ class ImageBuildPlan:
         base_image: str,
         target_image_name: str,
         context_dir: Path,
+        environment_dir: Path,
         extra_build_args: Dict[str, str] = None,
     ) -> Dict:
         """Generate a dictionary representing the docker buildx bake configuration.
@@ -189,6 +192,9 @@ class ImageBuildPlan:
         the configured base image; every later one resolves it to the named
         context holding the previous layer's result, which is also what makes
         the dependency an edge in bake's graph.
+
+        The selected environment's folder is the named context `environment`, so
+        layers can `COPY --from=environment` wherever that folder lives.
         """
         targets = {}
         previous_target_name = None
@@ -199,15 +205,14 @@ class ImageBuildPlan:
                 "context": str(context_dir),
                 "dockerfile": str(dockerfile.dockerfile_path_),
                 "network": "host",
+                "contexts": {"environment": str(environment_dir)},
                 "args": dict(extra_build_args or {}),
             }
 
             if previous_target_name is None:
                 target["args"]["BASE_IMAGE"] = base_image
             else:
-                target["contexts"] = {
-                    "previous_layer": f"target:{previous_target_name}"
-                }
+                target["contexts"]["previous_layer"] = f"target:{previous_target_name}"
                 target["args"]["BASE_IMAGE"] = "previous_layer"
 
             # Only the last layer is tagged and loaded into the image store;
@@ -327,6 +332,17 @@ def absolute_path(path: str) -> Path:
     return path if path.is_absolute() else (ROOT / path).resolve()
 
 
+def resolve_search_dirs(search_dirs: List[str], environment_dir: Path) -> List[Path]:
+    """Look up relative folders in the environment first, then in this repository."""
+    resolved = []
+    for search_dir in search_dirs:
+        local_dir = environment_dir / search_dir
+        if not Path(search_dir).is_absolute() and local_dir.is_dir():
+            resolved.append(local_dir.resolve())
+        resolved.append(absolute_path(search_dir))
+    return resolved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Build a layered development image with docker buildx bake."
@@ -401,9 +417,10 @@ def main() -> int:
         target_image_name = f"{image_key_str.replace('.', '-')}-image"
         print_warning(f"Image name not specified; using {target_image_name}.")
 
-    search_dirs = [
-        absolute_path(d) for d in config.get("CONFIG_DOCKER_SEARCH_DIRS") or []
-    ]
+    environment_dir = config_file.parent.resolve()
+    search_dirs = resolve_search_dirs(
+        config.get("CONFIG_DOCKER_SEARCH_DIRS") or [], environment_dir
+    )
     if not search_dirs:
         search_dirs = [ROOT / "dockerfiles"]
 
@@ -428,6 +445,7 @@ def main() -> int:
         base_image=base_image,
         target_image_name=target_image_name,
         context_dir=context_dir,
+        environment_dir=environment_dir,
         extra_build_args=parse_build_args(args.build_arg),
     )
     bake_hcl = ImageBuildPlan.as_hcl_str(bake_dict)
