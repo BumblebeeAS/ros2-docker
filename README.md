@@ -64,12 +64,11 @@ We tested this repository on these configurations:
 | Jetson development (`aarch64`) | Jetson Orin NX, AGX Orin or AGX Thor, 40 GB+ free disk   | JetPack 7 (Ubuntu 24.04 based) |
 | Workstation (`x86_64`)         | 8+ CPU cores, 16-32 GB RAM, NVIDIA GPU, 50 GB+ free disk | Ubuntu 24.04 LTS               |
 
-We tested on NVIDIA's Isaac ROS 4.6 images from the [NGC tag catalog](https://catalog.ngc.nvidia.com/orgs/nvidia/isaac/containers/ros/-/tags):
-
-- `nvcr.io/nvidia/isaac/ros:isaac_ros_de03e5dcb6796908b25f26e17c263ea5-amd64`
-- `nvcr.io/nvidia/isaac/ros:isaac_ros_de03e5dcb6796908b25f26e17c263ea5-arm64-jetpack`
-
-These are the latest versions as of 14 Aug 2026. Feel free to update accordingly.
+The `jetson` environment uses Isaac ROS 5.2 with ROS 2 Lyrical on Ubuntu 24.04.
+Its [NGC image](https://catalog.ngc.nvidia.com/orgs/nvidia/isaac/containers/ros/-/tags) is
+`nvcr.io/nvidia/isaac/ros:isaac_ros_a3bef3b8c8f1e5cd9c221e2bd6d339d8-arm64-jetpack`.
+Use `ros-lyrical-` package names in the Jetson environment's apt list.
+The CPU-only `ros-jazzy` environment still uses Jazzy.
 
 Start `nvargus-daemon` on the host before `ros2-docker up`; `REQUIRE_ARGUS=1` checks and mounts its socket for GStreamer. After restarting the daemon, recreate the container with `ros2-docker down` and `ros2-docker up` to refresh the socket mount.
 

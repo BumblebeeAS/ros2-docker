@@ -1,5 +1,5 @@
-# ROS 2 Jazzy
-source /opt/ros/jazzy/setup.bash
+# ROS 2 Lyrical
+source /opt/ros/lyrical/setup.bash
 
 # Workspace, once it is built
 if [ -f /workspaces/isaac_ros-dev/install/setup.bash ]; then
