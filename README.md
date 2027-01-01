@@ -13,6 +13,7 @@ A set of scripts to ease development with layered ROS 2 Docker containers, inclu
 - [Notes](#notes)
   - [TODO](#todo)
   - [Issues](#issues)
+- [License](#license)
 
 ## Available Environments
 
@@ -250,3 +251,7 @@ Save the lists as `rosdep-apt.list` and `rosdep-pip.list` in your environment di
 ### Issues
 
 See [ISSUES.md](ISSUES.md).
+
+## License
+
+This project is released under the [MIT License](LICENSE). `build_image_layers.py` is adapted from NVIDIA's [isaac-ros-cli](https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli), which is released under the [Apache License 2.0](licenses/isaac-ros-cli-LICENSE.txt).

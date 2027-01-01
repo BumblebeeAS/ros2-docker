@@ -4,6 +4,10 @@
 #   https://github.com/NVIDIA-ISAAC-ROS/isaac-ros-cli
 #   scripts/run_dev/build_image_layers.py
 #
+# Copyright (c) 2025, NVIDIA CORPORATION.  All rights reserved.
+# NVIDIA distributes that repository under the Apache License 2.0, copied in
+# licenses/isaac-ros-cli-LICENSE.txt. The changes below are covered by LICENSE.
+#
 # Ported from upstream: sourcing the shell environment config, the greedy
 # image-key resolution, the bake-dict and HCL generation, and driving
 # `docker buildx bake` over the generated file.
