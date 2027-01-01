@@ -417,7 +417,7 @@ def main() -> int:
         target_image_name = f"{image_key_str.replace('.', '-')}-image"
         print_warning(f"Image name not specified; using {target_image_name}.")
 
-    environment_dir = config_file.resolve().parent
+    environment_dir = config_file.parent.resolve()
     search_dirs = resolve_search_dirs(
         config.get("CONFIG_DOCKER_SEARCH_DIRS") or [], environment_dir
     )
