@@ -24,6 +24,31 @@ For custom layers, add `Dockerfile.<key>` to a directory in `CONFIG_DOCKER_SEARC
 | `DOCKER_CONTEXT_DIR`        | OPTIONAL, defaults to the root of this repository, which the shared layers need. See https://docs.docker.com/build/concepts/context/.                                                                                                                            | `.`                                                                                                |
 | `DOCKER_BUILD_BASE_IMAGE`   | REQUIRED. Base image that the first layer builds from.                                                                                                                                                                     | `nvcr.io/nvidia/isaac/ros:isaac_ros_de03e5dc...-amd64`                                               |
 
+### Runtime Options
+
+These settings are optional in `.ros_docker-config`. The defaults suit NVIDIA-equipped robots.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `USE_NVIDIA` | `1` | Enable the NVIDIA runtime and Jetson mounts. |
+| `PRIVILEGED` | `1` | Run in privileged mode with access to all host devices. |
+| `MOUNT_DEVICES` | `1` | Bind-mount `/dev` and `/run/udev`. |
+| `NETWORK_MODE` | `host` | Docker network mode. |
+| `IPC_MODE` | `host` | Docker IPC mode. |
+| `CONTAINER_USER` | `admin` | User for `start` and `exec`. |
+| `CONFIG_ROS_DOMAIN_ID` | Host `ROS_DOMAIN_ID` or `0` | ROS 2 domain ID. |
+| `ISAAC_ROS_DOCKER_ARGS` | Isaac ROS defaults | Append extra `docker run` arguments with `+=`. |
+
+For CPU-only development without privileged mode or device mounts, use
+
+```bash
+USE_NVIDIA=0
+PRIVILEGED=0
+MOUNT_DEVICES=0
+```
+
+For non-Isaac ROS images, set `ISAAC_ROS_DOCKER_ARGS=()`.
+
 ## Dependencies
 
 As of 9 Jul 2025, `opencv-contrib-python<4.12` in `rosdep-pip.list` is required for `numpy<2`, which is required for Jetpack 6's `torch` and ROS packages.
