@@ -1,0 +1,20 @@
+# ROS 2 Jazzy for any amd64 or arm64 machine. No NVIDIA GPU required.
+CONFIG_IMAGE_KEY=apt_cache.noble_pip.install_env.ros2_python_pins.osrf_user
+CONFIG_DOCKER_SEARCH_DIRS=(
+    "dockerfiles/common"
+    "dockerfiles/environments"
+)
+
+BUILT_IMAGE=ros-jazzy:latest
+
+# The base image has its own entrypoint, so drop the Isaac ROS one.
+ISAAC_ROS_DOCKER_ARGS=()
+USE_NVIDIA=0
+PRIVILEGED=0
+MOUNT_DEVICES=0
+
+MOUNT_DIRS=(
+    "$HOME/workspaces/ros2_ws:/home/admin/ros2_ws"
+)
+WORKDIR=/home/admin/ros2_ws
+DOCKER_BUILD_BASE_IMAGE=ros:jazzy-ros-base-noble
