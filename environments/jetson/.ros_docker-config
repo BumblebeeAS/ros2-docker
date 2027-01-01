@@ -1,0 +1,16 @@
+# Isaac ROS on a Jetson. Copy this folder as a starting point for a robot.
+CONFIG_IMAGE_KEY=apt_cache.noble_pip.ccache.install_env.ros2_python_pins
+CONFIG_DOCKER_SEARCH_DIRS=(
+    "dockerfiles/common"
+    "dockerfiles/environments"
+    "dockerfiles/arm64"
+)
+
+BUILT_IMAGE=isaac-ros-jetson:latest
+
+MOUNT_DIRS=(
+    "$HOME/workspaces/isaac_ros-dev:/workspaces/isaac_ros-dev"
+    "$HOME/.cache/ccache:/home/admin/.cache/ccache"
+)
+WORKDIR=/workspaces/isaac_ros-dev
+DOCKER_BUILD_BASE_IMAGE=nvcr.io/nvidia/isaac/ros:isaac_ros_de03e5dcb6796908b25f26e17c263ea5-arm64-jetpack
